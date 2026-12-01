@@ -11,6 +11,7 @@ shots.json: [{"file": "img1.jpg", "duration": 4.0}, {"file": "clip.mp4", "durati
 import argparse, json, os, tempfile
 from pathlib import Path
 from _ff import run, duration
+from slides import render_slides, split_beats
 
 IMG = {".jpg", ".jpeg", ".png", ".webp"}
 VID = {".mp4", ".mov", ".mkv", ".webm"}
@@ -36,32 +37,32 @@ def make_scene(src, dur, W, H, fps, out, idx):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("audio"); ap.add_argument("out")
-    ap.add_argument("--assets"); ap.add_argument("--shots")
+    ap.add_argument("--assets"); ap.add_argument("--shots"); ap.add_argument("--script")
     ap.add_argument("--format", choices=["shorts", "long"], default="shorts")
     ap.add_argument("--fps", type=int, default=30)
     a = ap.parse_args()
     W, H = (1080, 1920) if a.format == "shorts" else (1920, 1080)
     total = duration(a.audio)
 
-    if a.shots:
-        base = Path(a.shots).parent
-        shots = [(str(base / s["file"]), float(s["duration"])) for s in json.loads(Path(a.shots).read_text())]
-    elif a.assets:
-        files = sorted(p for p in Path(a.assets).iterdir() if p.suffix.lower() in IMG | VID)
-        if not files:
-            raise SystemExit("No images/videos found in --assets")
-        per = total / len(files)
-        shots = [(str(f), per) for f in files]
-    else:
-        raise SystemExit("give --assets or --shots")
-
     with tempfile.TemporaryDirectory() as tmp:
+        if a.shots:
+            base = Path(a.shots).parent
+            shots = [(str(base / s["file"]), float(s["duration"])) for s in json.loads(Path(a.shots).read_text(encoding="utf-8"))]
+        else:
+            files = sorted(p for p in Path(a.assets).iterdir() if p.suffix.lower() in IMG | VID) if a.assets and Path(a.assets).exists() else []
+            if not files:
+                text = Path(a.script).read_text(encoding="utf-8") if a.script and Path(a.script).exists() else ""
+                files = render_slides(split_beats(text), Path(tmp) / "auto_slides", a.format)
+                print(f"No assets found; auto-generated {len(files)} beat slides")
+            per = total / len(files)
+            shots = [(str(f), per) for f in files]
+
         lst = []
         for i, (src, dur) in enumerate(shots):
             o = os.path.join(tmp, f"s{i:03}.mp4")
             make_scene(src, dur, W, H, a.fps, o, i)
-            lst.append(f"file '{o}'")
-        Path(tmp, "list.txt").write_text("\n".join(lst))
+            lst.append(f"file '{Path(o).as_posix()}'")
+        Path(tmp, "list.txt").write_text("\n".join(lst), encoding="utf-8")
         run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", os.path.join(tmp, "list.txt"), "-i", a.audio,
              "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
              "-shortest", "-movflags", "+faststart", a.out])

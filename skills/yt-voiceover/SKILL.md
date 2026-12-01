@@ -13,8 +13,10 @@ python skills/yt-voiceover/scripts/tts.py --list-voices --lang hi      # browse 
 ## Engines
 | Engine | Cost | Needs | Notes |
 |---|---|---|---|
-| `edge` (default) | free | `pip install edge-tts`, internet | 400+ voices, 70+ languages incl. Hindi, Tamil, Spanish. Best quality/effort. |
-| `piper` | free | piper binary + `.onnx` voice via `--voice` | Fully offline/private. |
+| `auto` (default) | free | `edge-tts` or OS speech | Uses `edge` online, automatically falls back to `local` OS speech if offline. |
+| `edge` | free | `pip install edge-tts`, internet | 400+ voices, 70+ languages incl. Hindi, Tamil, Spanish. Best quality/effort. |
+| `local` | free | Built-in Windows/macOS `say` or Linux `espeak-ng` | Zero-internet fallback. |
+| `piper` | free | piper binary + `.onnx` voice via `--voice` | Fully offline/private neural voices. |
 | `elevenlabs` | paid | `ELEVENLABS_API_KEY` env var | Most expressive; use `--voice <voice_id>`. |
 
 ## Tips

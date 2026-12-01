@@ -40,7 +40,7 @@ def new(a):
     (p / "assets").mkdir(parents=True, exist_ok=True)
     (p / "script.txt").write_text("Paste your narration here. Plain text only, no stage directions.\n", encoding="utf-8")
     (p / "project.json").write_text(json.dumps({"title": p.name.replace("-", " ").replace("_", " ").upper(), "format": a.format,
-        "lang": a.lang, "caption_style": "pop" if a.format == "shorts" else "classic", "voice_engine": "edge",
+        "lang": a.lang, "caption_style": "pop" if a.format == "shorts" else "classic", "voice_engine": "auto",
         "voice": None, "accent": "FFE600"}, indent=2), encoding="utf-8")
     print(f"Created {p}/  → write script.txt, drop images/clips into assets/, then: autopilot.py build {p}")
 
@@ -52,7 +52,7 @@ def build(a):
     cmd = [PY, SK / "yt-voiceover/scripts/tts.py", p / "script.txt", voice, "--engine", cfg["voice_engine"], "--lang", cfg["lang"]]
     if cfg.get("voice"): cmd += ["--voice", cfg["voice"]]
     sh(*cmd)
-    sh(PY, SK / "yt-edit/scripts/assemble.py", voice, out / "raw.mp4", "--assets", p / "assets", "--format", cfg["format"])
+    sh(PY, SK / "yt-edit/scripts/assemble.py", voice, out / "raw.mp4", "--assets", p / "assets", "--script", p / "script.txt", "--format", cfg["format"])
     sh(PY, SK / "yt-captions/scripts/captions.py", voice, "--out-dir", out / "captions", "--format", cfg["format"],
        "--style", cfg["caption_style"], "--lang", cfg["lang"], *(["--font", cfg["font"]] if cfg.get("font") else []))
     fonts = ROOT / "assets/fonts"

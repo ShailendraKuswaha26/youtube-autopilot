@@ -28,9 +28,10 @@ Run `python scripts/autopilot.py doctor` from the plugin root. If something is m
 | Publish | `yt-upload` | video URL |
 
 ## Fast paths
-- **Faceless video from a script**: `python scripts/autopilot.py new NAME --format shorts`, write `script.txt`, put images/clips in `assets/`, then `python scripts/autopilot.py build NAME`.
+- **Faceless video from a script**: `python scripts/autopilot.py new NAME --format shorts`, write `script.txt`, optionally drop images/clips in `assets/` (if empty, clean beat slides are auto-generated), then `python scripts/autopilot.py build NAME`.
 - **Creator's own recording**: `python scripts/autopilot.py polish recording.mp4 --format shorts` (removes silence, reframes to vertical, burns captions).
 - **Anything custom**: call the individual skill scripts directly; each has `--help`.
+- **Offline / no assets**: `tts.py` defaults to `auto` (Edge TTS with automatic fallback to local OS speech) and `assemble.py` auto-generates beat slides from `script.txt` if `assets/` is empty — always try building instead of stopping at text.
 
 ## Rules
 - Always create a project folder and keep every output inside it. Finish by putting final files in `ready_to_upload/` (video, captions.srt, thumbnails, seo.md).

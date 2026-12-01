@@ -47,7 +47,16 @@ def main():
         run([sys.executable, SKILLS / "yt-thumbnail/scripts/thumbnail.py", "--title", "SMOKE TEST", "--out-dir", "thumbs"], tmp)
         run([sys.executable, SKILLS / "yt-shorts-clipper/scripts/candidates.py", "words.json", "--out", "cand.json", "--min", "1", "--max", "10"], tmp)
 
+        # Auto-slides fallback when assets/ is empty
+        (tmp / "script.txt").write_text("First tip. Second tip. Third tip.", encoding="utf-8")
+        run([
+            "ffmpeg", "-y", "-loglevel", "error",
+            "-f", "lavfi", "-i", "sine=frequency=440:duration=3", "-c:a", "libmp3lame", "a.mp3"
+        ], tmp)
+        run([sys.executable, SKILLS / "yt-edit/scripts/assemble.py", "a.mp3", "auto.mp4", "--script", "script.txt", "--format", "shorts"], tmp)
+
         assert (tmp / "final.mp4").stat().st_size > 0
+        assert (tmp / "auto.mp4").stat().st_size > 0
         assert (tmp / "thumbs/thumb_1_bold.jpg").stat().st_size > 0
 
     print("ALL SMOKE TESTS PASSED")

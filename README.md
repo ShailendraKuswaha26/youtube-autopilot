@@ -37,13 +37,13 @@ Tell Claude *"make a 40-second Short about X"* or hand it a raw recording. It ru
 /plugin install youtube-autopilot@youtube-autopilot
 ```
 
-**Claude desktop / Cowork:** download `youtube-autopilot.zip` from [Releases](../../releases) and add it as a plugin / drop it into your project.
+**Claude desktop / Cowork:** download `youtube-autopilot.zip` from [Releases](../../releases), add it as a plugin, and open a local workspace folder (note: this runs FFmpeg & Python locally, so use **Claude Code** or **Cowork**, not plain `claude.ai` web chat).
 
-**Then, once:**
+**Then, once (anywhere on your computer):**
 ```bash
-pip install -r requirements.txt     # + install FFmpeg: https://ffmpeg.org/download.html
-python scripts/autopilot.py doctor  # checks everything
+pip install pillow faster-whisper edge-tts   # + install FFmpeg: https://ffmpeg.org/download.html
 ```
+*(Optional: run `python scripts/autopilot.py doctor` inside the plugin folder to verify all tools.)*
 
 ## Use it
 
