@@ -95,12 +95,19 @@ Style: Default,{font},{size},{bgr(highlight if style=='karaoke' else primary)},{
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     ev = []
-    if style == "pop":  # one word at a time, punchy scale-in
+    if style == "pop":  # one word at a time, overshoot bounce + accent punch on key words
+        hi_bgr = bgr(highlight)
         for i, w in enumerate(words):
-            end = words[i + 1]["start"] if i + 1 < len(words) and words[i + 1]["start"] - w["end"] < 0.3 else w["end"]
+            nxt = words[i + 1]["start"] if i + 1 < len(words) else None
+            end = nxt if (nxt is not None and nxt - w["end"] < 0.3) else max(w["end"], w["start"] + 0.15)
+            if nxt is not None:
+                end = min(max(end, w["start"] + 0.08), nxt)
             txt = w["word"].upper() if fmt == "shorts" else w["word"]
-            ev.append(f"Dialogue: 0,{_ass_time(w['start'])},{_ass_time(max(end, w['start'] + 0.15))},Default,,0,0,0,,"
-                      f"{{\\fscx70\\fscy70\\t(0,90,\\fscx100\\fscy100)}}{txt}")
+            clean = txt.strip(".,?!:;।")
+            punch = (clean.isdigit() or len(clean) >= 7 or i % 4 == 2)
+            col_tag = f"\\c{hi_bgr}&" if punch else ""
+            ev.append(f"Dialogue: 0,{_ass_time(w['start'])},{_ass_time(end)},Default,,0,0,0,,"
+                      f"{{\\fscx72\\fscy72{col_tag}\\t(0,75,\\fscx108\\fscy108)\\t(75,150,\\fscx100\\fscy100)}}{txt}")
     else:
         n = per_line or (3 if fmt == "shorts" else 7)
         for line in group_words(words, per_line=n):

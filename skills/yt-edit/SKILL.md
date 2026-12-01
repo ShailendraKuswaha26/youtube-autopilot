@@ -12,7 +12,9 @@ Scripts live in `skills/yt-edit/scripts/`. Run any with `--help`.
 | Remove silence / dead air | `silence_cut.py in.mp4 out.mp4 [--noise -35] [--min-silence 0.45]` |
 | 16:9 -> 9:16 | `reframe.py in.mp4 out.mp4 --mode blur` (full frame over blurred bg) or `--mode crop --x 0.5` (face-centered crop; adjust `--x`) |
 | Music that ducks under voice | `mix_music.py video.mp4 music.mp3 out.mp4 --music-vol 0.25` |
-| Voiceover + images/clips -> video | `assemble.py voice.mp3 out.mp4 --assets folder/ --format shorts` or `--shots shots.json` |
+| Voiceover + images/clips -> video | `assemble.py voice.mp3 out.mp4 --assets folder/ --script script.txt --format shorts --ambient` (auto-slides if `assets/` empty, alternating motion, `xfade` transitions, ducked music/ambient pad) |
+| Auto stock b-roll (Pexels/Pixabay) | `broll.py --shots shots.json --out-dir assets/ --format shorts` (uses `PEXELS_API_KEY` or `PIXABAY_API_KEY`) |
+| Standalone motion-graphic cards | `slides.py --script script.txt --out-dir slides/ --format shorts` |
 
 ## Recommended order
 silence_cut -> reframe (if Shorts) -> assemble/music -> **captions last** (so caption timing matches the final cut).

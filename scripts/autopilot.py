@@ -6,7 +6,7 @@
   python scripts/autopilot.py build my-video               # script.txt + assets/ -> final.mp4 + thumbnails
   python scripts/autopilot.py polish recording.mp4 --format shorts   # your own footage -> cut, captioned, vertical
 """
-import argparse, importlib.util, json, shutil, subprocess, sys
+import argparse, importlib.util, json, os, shutil, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,7 +41,7 @@ def new(a):
     (p / "script.txt").write_text("Paste your narration here. Plain text only, no stage directions.\n", encoding="utf-8")
     (p / "project.json").write_text(json.dumps({"title": p.name.replace("-", " ").replace("_", " ").upper(), "format": a.format,
         "lang": a.lang, "caption_style": "pop" if a.format == "shorts" else "classic", "voice_engine": "auto",
-        "voice": None, "accent": "FFE600"}, indent=2), encoding="utf-8")
+        "voice": None, "accent": "FFE600", "ambient": True}, indent=2), encoding="utf-8")
     print(f"Created {p}/  → write script.txt, drop images/clips into assets/, then: autopilot.py build {p}")
 
 
@@ -52,7 +52,17 @@ def build(a):
     cmd = [PY, SK / "yt-voiceover/scripts/tts.py", p / "script.txt", voice, "--engine", cfg["voice_engine"], "--lang", cfg["lang"]]
     if cfg.get("voice"): cmd += ["--voice", cfg["voice"]]
     sh(*cmd)
-    sh(PY, SK / "yt-edit/scripts/assemble.py", voice, out / "raw.mp4", "--assets", p / "assets", "--script", p / "script.txt", "--format", cfg["format"])
+    assets_dir = p / "assets"
+    visuals = [f for f in assets_dir.iterdir() if f.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp", ".mp4", ".mov", ".mkv", ".webm"}] if assets_dir.exists() else []
+    if not visuals and (os.environ.get("PEXELS_API_KEY") or os.environ.get("PIXABAY_API_KEY")) and (p / "shots.json").exists():
+        sh(PY, SK / "yt-edit/scripts/broll.py", "--shots", p / "shots.json", "--out-dir", assets_dir, "--format", cfg["format"])
+    music = next((f for f in sorted(assets_dir.iterdir()) if f.suffix.lower() in {".mp3", ".wav", ".m4a"}), None) if assets_dir.exists() else None
+    asm_cmd = [PY, SK / "yt-edit/scripts/assemble.py", voice, out / "raw.mp4", "--assets", assets_dir, "--script", p / "script.txt", "--format", cfg["format"]]
+    if music:
+        asm_cmd += ["--music", music]
+    elif cfg.get("ambient", True):
+        asm_cmd += ["--ambient"]
+    sh(*asm_cmd)
     sh(PY, SK / "yt-captions/scripts/captions.py", voice, "--out-dir", out / "captions", "--format", cfg["format"],
        "--style", cfg["caption_style"], "--lang", cfg["lang"], *(["--font", cfg["font"]] if cfg.get("font") else []))
     fonts = ROOT / "assets/fonts"

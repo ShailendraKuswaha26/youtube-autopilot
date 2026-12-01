@@ -23,7 +23,7 @@ Tell Claude *"make a 40-second Short about X"* or hand it a raw recording. It ru
 | 📝 **Script** | Hook options, retention-tuned script, shot list |
 | 🎙️ **Voiceover** | Free AI voice (no key), offline voice, or ElevenLabs. Hindi, Tamil, Spanish, 70+ languages |
 | 💬 **Captions** | Whisper word-level timing → TikTok-style *pop*, *karaoke* highlight, or classic. Plus `.srt` |
-| ✂️ **Editing** | Silence removal, 16:9→9:16, music that ducks under voice, images/clips → video with Ken Burns zoom |
+| ✂️ **Editing** | Silence removal, 16:9→9:16, auto-ducked music/ambient pad, Ken Burns motion + `xfade` transitions, studio beat slides when `assets/` is empty, free Pexels/Pixabay b-roll |
 | 🖼️ **Thumbnails** | 4 A/B variants, 1280×720, under 2 MB, optional subject cutout |
 | 🔎 **SEO** | Titles, description, tags, chapters, pinned comment |
 | 📱 **Shorts clipper** | Long video/podcast → best moments → captioned vertical Shorts |
@@ -70,7 +70,8 @@ Every script also works alone and has `--help`.
 - **Honest automation.** You approve the creative choices; it removes the grind. Nothing uploads without your confirmation.
 
 ## Roadmap
-- [ ] Auto b-roll from free stock APIs (Pexels/Pixabay)
+- [x] Auto b-roll from free stock APIs (Pexels/Pixabay)
+- [x] Studio motion-graphic beat slides + `xfade` transitions + ambient pad when no assets supplied
 - [ ] Face-tracking reframe for Shorts
 - [ ] More caption styles + emoji pops
 - [ ] Auto-translate + dub into other languages
