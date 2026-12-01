@@ -10,8 +10,7 @@ Free by default · Runs on your computer · Shorts + long videos · Hindi, Engli
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)
 
-<!-- 👉 PUT A 20-30 SECOND DEMO GIF HERE. This single image decides whether people star the repo. -->
-<!-- ![demo](docs/demo.gif) -->
+![demo](docs/demo.gif)
 
 </div>
 
