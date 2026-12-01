@@ -3,9 +3,9 @@
 
   python slides.py --script script.txt --out-dir slides/ --format shorts
 """
-import argparse, glob, os, re, textwrap
+import argparse, glob, os, re, subprocess, tempfile, textwrap
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, features
 
 # (top_bg, bottom_bg, accent_rgb, pill_rgb)
 THEMES = [
@@ -22,14 +22,49 @@ FONTS = [
     "C:/Windows/Fonts/segoeuib.ttf",
     "C:/Windows/Fonts/arialbd.ttf",
 ]
+INDIC_FONTS = [
+    "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf",
+    "C:/Windows/Fonts/Nirmala.ttc",
+    "C:/Windows/Fonts/mangal.ttf",
+]
 
 
-def _pick_font(user_font, size):
+def _pick_font(user_font, size, non_latin=False):
     bundled = sorted(glob.glob(str(Path(__file__).resolve().parents[3] / "assets/fonts/*.[to]tf")))
-    for p in ([user_font] if user_font else []) + bundled + FONTS:
+    pool = ([user_font] if user_font else []) + bundled + (INDIC_FONTS if non_latin else []) + FONTS
+    for p in pool:
         if p and os.path.exists(p):
-            return ImageFont.truetype(p, size)
+            idx = 1 if p.lower().endswith("nirmala.ttc") else 0
+            return ImageFont.truetype(p, size, index=idx)
     return ImageFont.load_default()
+
+
+def _draw_complex_text(img, W, H, lines, sz, py0, ph, acc, font_name):
+    """Use FFmpeg/libass (HarfBuzz) to shape Indic/RTL scripts cleanly when Pillow lacks libraqm."""
+    bgr = lambda c: f"&H00{c[2]:02X}{c[1]:02X}{c[0]:02X}"
+    line_h = int(sz * 1.24)
+    y_start = py0 + ph + int(H * 0.04)
+    ev = []
+    for li, line in enumerate(lines):
+        col = acc if (len(lines) > 1 and li == len(lines) - 1) else (248, 250, 255)
+        cy = y_start + int(li * line_h + line_h * 0.5)
+        ev.append(f"Dialogue: 0,0:00:00.00,0:00:05.00,Card,,0,0,0,,{{\\an5\\pos({W//2},{cy})\\c{bgr(col)}}}{line}")
+    ass = (
+        f"[Script Info]\nScriptType: v4.00+\nPlayResX: {W}\nPlayResY: {H}\n\n"
+        "[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
+        "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
+        f"Style: Card,{font_name},{sz},&H00FFF8F8,&H00FFF8F8,&H00000000,&HAA000000,-1,0,0,0,100,100,0,0,1,2,4,5,40,40,0,1\n\n"
+        "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n" + "\n".join(ev) + "\n"
+    )
+    fonts_dir = Path(__file__).resolve().parents[3] / "assets/fonts"
+    esc = lambda p: str(p).replace("\\", "/").replace(":", r"\:").replace("'", r"\'")
+    with tempfile.TemporaryDirectory() as tmp:
+        raw_p, ass_p, out_p = Path(tmp) / "bg.png", Path(tmp) / "card.ass", Path(tmp) / "out.png"
+        img.convert("RGB").save(raw_p)
+        ass_p.write_text(ass, encoding="utf-8")
+        vf = f"ass='{esc(ass_p)}':fontsdir='{esc(fonts_dir)}'"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw_p), "-vf", vf, str(out_p)], check=True)
+        return Image.open(out_p).convert("RGBA")
 
 
 def split_beats(text, max_slides=8):
@@ -70,16 +105,16 @@ def _gradient_bg(W, H, top_col, bot_col, glow_col):
     return Image.alpha_composite(bg, dots)
 
 
-def _fit_centered(draw, text, font_path, max_w, max_h, start_size, max_lines=4):
+def _fit_centered(draw, text, font_path, max_w, max_h, start_size, max_lines=4, non_latin=False):
     for size in range(start_size, 36, -4):
-        f = _pick_font(font_path, size)
+        f = _pick_font(font_path, size, non_latin=non_latin)
         for chars in range(12, 42):
             lines = textwrap.wrap(text, width=chars) or [text]
             if len(lines) > max_lines:
                 continue
             if max(draw.textlength(l, font=f) for l in lines) <= max_w and len(lines) * size * 1.25 <= max_h:
                 return f, lines, size
-    f = _pick_font(font_path, 36)
+    f = _pick_font(font_path, 36, non_latin=non_latin)
     return f, textwrap.wrap(text, width=28)[:max_lines] or [text], 36
 
 
@@ -129,16 +164,21 @@ def render_slides(beats, out_dir, fmt="shorts", font_path=None):
         # 3. Centered big headline in upper-middle safe zone (leaves lower area clean for captions)
         box_w = int(W * 0.82)
         box_h = int(H * (0.30 if fmt == "shorts" else 0.44))
-        f_head, lines, sz = _fit_centered(d, beat, font_path, box_w, box_h, 88 if fmt == "shorts" else 78)
-        line_h = sz * 1.24
-        y_txt = py0 + ph + int(H * 0.04)
-        for li, line in enumerate(lines):
-            lw = d.textlength(line, font=f_head)
-            tx = (W - lw) / 2
-            col = acc if (len(lines) > 1 and li == len(lines) - 1) else (248, 250, 255)
-            d.text((tx + 3, y_txt + 5), line, font=f_head, fill=(0, 0, 0, 170))
-            d.text((tx, y_txt), line, font=f_head, fill=col + (255,))
-            y_txt += line_h
+        non_latin = any(ord(ch) > 127 and ch not in "—–‘’“”…" for ch in beat)
+        f_head, lines, sz = _fit_centered(d, beat, font_path, box_w, box_h, 88 if fmt == "shorts" else 78, non_latin=non_latin)
+        if non_latin and not features.check("raqm"):
+            img = _draw_complex_text(img, W, H, lines, sz, py0, ph, acc, f_head.getname()[0] or "Arial")
+            d = ImageDraw.Draw(img)
+        else:
+            line_h = sz * 1.24
+            y_txt = py0 + ph + int(H * 0.04)
+            for li, line in enumerate(lines):
+                lw = d.textlength(line, font=f_head)
+                tx = (W - lw) / 2
+                col = acc if (len(lines) > 1 and li == len(lines) - 1) else (248, 250, 255)
+                d.text((tx + 3, y_txt + 5), line, font=f_head, fill=(0, 0, 0, 170))
+                d.text((tx, y_txt), line, font=f_head, fill=col + (255,))
+                y_txt += line_h
 
         # 4. Subtle beat counter above caption zone
         footer = f"{idx:02d} / {total:02d}"
