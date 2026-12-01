@@ -1,0 +1,87 @@
+<div align="center">
+
+# 🎬 YouTube Autopilot
+
+**Idea → script → voice → captions → edit → thumbnail → SEO → upload-ready. One plugin for Claude.**
+
+Free by default · Runs on your computer · Shorts + long videos · Hindi, English & 90+ languages
+
+[![CI](https://github.com/preetamvr1595/youtube-autopilot/actions/workflows/ci.yml/badge.svg)](https://github.com/preetamvr1595/youtube-autopilot/actions)
+![License](https://img.shields.io/badge/license-MIT-green)
+![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)
+
+<!-- 👉 PUT A 20-30 SECOND DEMO GIF HERE. This single image decides whether people star the repo. -->
+<!-- ![demo](docs/demo.gif) -->
+
+</div>
+
+## What it does
+
+Tell Claude *"make a 40-second Short about X"* or hand it a raw recording. It runs the whole production line and leaves a `ready_to_upload/` folder.
+
+| Stage | What you get |
+|---|---|
+| 📝 **Script** | Hook options, retention-tuned script, shot list |
+| 🎙️ **Voiceover** | Free AI voice (no key), offline voice, or ElevenLabs. Hindi, Tamil, Spanish, 70+ languages |
+| 💬 **Captions** | Whisper word-level timing → TikTok-style *pop*, *karaoke* highlight, or classic. Plus `.srt` |
+| ✂️ **Editing** | Silence removal, 16:9→9:16, music that ducks under voice, images/clips → video with Ken Burns zoom |
+| 🖼️ **Thumbnails** | 4 A/B variants, 1280×720, under 2 MB, optional subject cutout |
+| 🔎 **SEO** | Titles, description, tags, chapters, pinned comment |
+| 📱 **Shorts clipper** | Long video/podcast → best moments → captioned vertical Shorts |
+| 🚀 **Upload** | Official YouTube API with scheduling (private by default) |
+
+## Install
+
+**Claude Code**
+```
+/plugin marketplace add preetamvr1595/youtube-autopilot
+/plugin install youtube-autopilot@youtube-autopilot
+```
+
+**Claude desktop / Cowork:** download `youtube-autopilot.zip` from [Releases](../../releases) and add it as a plugin / drop it into your project.
+
+**Then, once:**
+```bash
+pip install -r requirements.txt     # + install FFmpeg: https://ffmpeg.org/download.html
+python scripts/autopilot.py doctor  # checks everything
+```
+
+## Use it
+
+Just talk to Claude:
+- *"Make a 45-second Short in Hindi about 3 habits of rich people. Use the images in ./assets."*
+- *"Here's my recording. Cut the silences, make it vertical, add pop captions."*
+- *"Turn this 40-minute podcast into 5 Shorts."*
+- *"Give me 4 thumbnails and 5 title options for this script."*
+
+Or run the pipeline yourself:
+```bash
+python scripts/autopilot.py new my-video --format shorts --lang en
+# write my-video/script.txt, drop images/clips in my-video/assets/
+python scripts/autopilot.py build my-video          # → my-video/ready_to_upload/
+python scripts/autopilot.py polish recording.mp4    # your own footage → cut + vertical + captions
+```
+
+Every script also works alone and has `--help`.
+
+## Why this is different
+- **Free and private by default.** No subscription needed to get a finished video.
+- **Everything is a plain script + a skill file.** Read it, fork it, extend it.
+- **Multilingual first.** Voice, captions, and fonts are built for non-English creators too.
+- **Honest automation.** You approve the creative choices; it removes the grind. Nothing uploads without your confirmation.
+
+## Roadmap
+- [ ] Auto b-roll from free stock APIs (Pexels/Pixabay)
+- [ ] Face-tracking reframe for Shorts
+- [ ] More caption styles + emoji pops
+- [ ] Auto-translate + dub into other languages
+- [ ] Batch mode / content calendar
+- [ ] Analytics-driven title & thumbnail suggestions
+
+Vote on or add ideas in [Issues](../../issues). See [CONTRIBUTING.md](CONTRIBUTING.md) - new caption styles and thumbnail templates are great first PRs.
+
+## Responsible use
+Only use footage, images, and music you have rights to. Disclose realistic AI-generated content per YouTube's policy. Don't clone voices without consent.
+
+## License
+MIT

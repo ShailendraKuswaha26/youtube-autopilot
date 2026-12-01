@@ -1,0 +1,11 @@
+{
+  "name": "youtube-autopilot",
+  "owner": { "name": "Preetham V R" },
+  "plugins": [
+    {
+      "name": "youtube-autopilot",
+      "source": "./",
+      "description": "Full YouTube production pipeline for Claude: script, voice, captions, editing, thumbnails, SEO, Shorts, upload."
+    }
+  ]
+}

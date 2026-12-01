@@ -1,0 +1,9 @@
+client_secret*.json
+token.json
+.env
+__pycache__/
+*.pyc
+*/out/
+*/ready_to_upload/
+dist/
+.DS_Store
