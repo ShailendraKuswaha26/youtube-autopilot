@@ -8,7 +8,9 @@
 import argparse, asyncio, os, platform, shutil, socket, subprocess, sys, tempfile, urllib.request, wave
 from pathlib import Path
 
-DEFAULT_VOICES = {"en": "en-US-AndrewNeural", "hi": "hi-IN-MadhurNeural", "es": "es-ES-AlvaroNeural",
+DEFAULT_VOICES = {"en": "en-US-AndrewNeural", "hi": "hi-IN-MadhurNeural", "kn": "kn-IN-GaganNeural",
+                  "mr": "mr-IN-ManoharNeural", "bn": "bn-IN-BashkarNeural", "ml": "ml-IN-MidhunNeural",
+                  "gu": "gu-IN-NiranjanNeural", "ur": "ur-IN-SalmanNeural", "es": "es-ES-AlvaroNeural",
                   "fr": "fr-FR-HenriNeural", "de": "de-DE-ConradNeural", "pt": "pt-BR-AntonioNeural",
                   "ta": "ta-IN-ValluvarNeural", "te": "te-IN-MohanNeural", "ar": "ar-SA-HamedNeural",
                   "ja": "ja-JP-KeitaNeural", "ko": "ko-KR-InJoonNeural", "id": "id-ID-ArdiNeural"}

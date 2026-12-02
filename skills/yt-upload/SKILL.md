@@ -15,7 +15,7 @@ description: Upload videos to YouTube with title, description, tags, thumbnail, 
 ```bash
 python skills/yt-upload/scripts/upload.py ready_to_upload/video.mp4 --title "..." \
   --description-file seo_description.txt --tags "a,b,c" --thumbnail ready_to_upload/thumb_1_bold.jpg \
-  --captions ready_to_upload/captions.srt --lang en --privacy private
+  --captions ready_to_upload/captions.srt --lang en --privacy private [--ai-content] [--playlist PLAYLIST_ID]
 # schedule: --publish-at 2026-12-05T14:00:00Z   (UTC; stays private until then)
 ```
 

@@ -21,13 +21,15 @@ Tell Claude *"make a 40-second Short about X"* or hand it a raw recording. It ru
 | Stage | What you get |
 |---|---|
 | 📝 **Script** | Hook options, retention-tuned script, shot list |
-| 🎙️ **Voiceover** | Free AI voice (no key), offline voice, or ElevenLabs. Hindi, Tamil, Spanish, 70+ languages |
-| 💬 **Captions** | Whisper word-level timing → TikTok-style *pop*, *karaoke* highlight, or classic. Plus `.srt` |
-| ✂️ **Editing** | Silence removal, 16:9→9:16, auto-ducked music/ambient pad, Ken Burns motion + `xfade` transitions, studio beat slides when `assets/` is empty, free Pexels/Pixabay b-roll |
-| 🖼️ **Thumbnails** | 4 A/B variants, 1280×720, under 2 MB, optional subject cutout |
+| 🎙️ **Voiceover** | Free AI voice (`edge-tts`), offline neural (`kokoro`), OS fallback, `piper`, or ElevenLabs. Hindi, Kannada, Marathi, Tamil, Telugu, Bengali, Spanish, 70+ languages |
+| 🎞️ **Stock Media** | Royalty-free B-roll from Pexels, Pixabay, or Wikimedia Commons (no key needed) + `licences.json` |
+| 💬 **Captions** | Whisper word-level timing → bounce *pop* (with key-word highlight), *karaoke*, or *classic* + `.srt` |
+| ✂️ **Editing** | Silence + filler cut, 16:9→9:16, auto-ducked music/ambient pad, `-16 LUFS` loudness, Ken Burns motion + `xfade` transitions, studio beat slides when `assets/` is empty |
+| 🎨 **Brand & QA** | Reusable `brand.json` channel kit + pre-upload `yt-qa` checks (LUFS, black frames, resolution, safe thumbnails) |
+| 🖼️ **Thumbnails** | 4 A/B variants, 1280×720, under 2 MB, bundled `Anton` bold font, optional subject cutout |
 | 🔎 **SEO** | Titles, description, tags, chapters, pinned comment |
 | 📱 **Shorts clipper** | Long video/podcast → best moments → captioned vertical Shorts |
-| 🚀 **Upload** | Official YouTube API with scheduling (private by default) |
+| 🚀 **Upload** | Official YouTube API with scheduling, playlists & `--ai-content` disclosure (private by default) |
 
 ## Install
 

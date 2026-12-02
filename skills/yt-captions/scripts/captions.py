@@ -83,6 +83,8 @@ def build_ass(words, fmt="shorts", style="pop", font="Arial", per_line=None,
     W, H = (1080, 1920) if fmt == "shorts" else (1920, 1080)
     size = 114 if fmt == "shorts" else 64
     margin_v = 500 if fmt == "shorts" else 80
+    rtl = any("\u0600" <= ch <= "\u06ff" for w in words for ch in w["word"])
+    enc = 178 if rtl else 1
     bgr = lambda rgb: f"&H00{rgb[4:6]}{rgb[2:4]}{rgb[0:2]}"
     head = f"""[Script Info]
 ScriptType: v4.00+
@@ -93,7 +95,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,{font},{size},{bgr(highlight if style=='karaoke' else primary)},{bgr(primary)},&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,{8 if fmt=='shorts' else 4},{3 if fmt=='shorts' else 2},2,60,60,{margin_v},1
+Style: Default,{font},{size},{bgr(highlight if style=='karaoke' else primary)},{bgr(primary)},&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,{8 if fmt=='shorts' else 4},{3 if fmt=='shorts' else 2},2,60,60,{margin_v},{enc}
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text

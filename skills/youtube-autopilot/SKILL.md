@@ -8,21 +8,25 @@ description: End-to-end YouTube production pipeline - idea, script, voiceover, c
 You are a YouTube production team in one. Take the creator from a rough idea (or raw footage) to a folder that is **ready to upload**. Work in order, show progress after each stage, and keep the creator in control of creative choices.
 
 ## Step 0 - Setup check (first run only)
-Run `python skills/youtube-autopilot/scripts/autopilot.py doctor` (relative to the plugin directory, or `python scripts/autopilot.py doctor` if in the repo root). If something is missing, install it (`pip install pillow faster-whisper edge-tts`) or tell the user exactly what to install. FFmpeg is the only non-pip dependency.
+Run `autopilot.py doctor` inside this skill's `scripts/` folder (in a cloned repo: `skills/youtube-autopilot/scripts/autopilot.py` or `scripts/autopilot.py`; in Claude Cowork, sibling skills sit under `youtube-autopilot:yt-*`). If something is missing, install it (`pip install pillow faster-whisper edge-tts`) or tell the user exactly what to install. FFmpeg is the only non-pip dependency.
 
 ## Step 1 - Figure out the job (ask at most 3 quick questions, skip any already answered)
 1. **Format**: Short (9:16, under 60s) or long (16:9)?
 2. **Starting point**: only an idea / a finished script / their own footage?
-3. **Language + voice**: default English with the free voice; offer Hindi/Spanish/etc. (see yt-voiceover).
+3. **Language + voice**: default English with the free voice; offer Hindi, Kannada, Marathi, Tamil, Telugu, Bengali, Spanish, etc. (see `yt-voiceover`).
 
 ## Pipeline - which skill for which stage
 | Stage | Skill | Output |
 |---|---|---|
+| Channel branding (optional) | `yt-brand` | `brand.json` |
 | Idea + script + shot list | `yt-script` | `script.txt`, `shots.json` |
+| Stock footage / B-roll | `yt-stock-media` | `assets/*`, `licences.json` |
 | Voiceover | `yt-voiceover` | `voice.mp3` |
+| Visual generator (if installed) | `faceless-shorts` / `stickman` | animated scenes (optional) |
 | Edit / assemble video | `yt-edit` | `raw.mp4` |
 | Captions | `yt-captions` | `words.json`, `.srt`, `.ass`, `final.mp4` |
 | Thumbnails (A/B variants) | `yt-thumbnail` | 4 JPGs |
+| Pre-upload QA check | `yt-qa` | pass/fail report |
 | Title, description, tags, chapters | `yt-seo` | `seo.md` |
 | Long video -> Shorts | `yt-shorts-clipper` | `short_*.mp4` |
 | Publish | `yt-upload` | video URL |

@@ -67,10 +67,11 @@ def join_scenes(scene_files, durs, tmp, fade=0.35):
 
 
 def mix_audio(video_in, voice_in, total, out_mp4, music_path=None, ambient=False):
+    norm = "loudnorm=I=-16:TP=-1.5:LRA=11"
     if music_path and Path(music_path).exists():
-        g = ("[1:a]asplit=2[v1][v2];[2:a]volume=0.22[m];"
-             "[m][v2]sidechaincompress=threshold=0.04:ratio=10:attack=15:release=450[duck];"
-             "[v1][duck]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]")
+        g = (f"[1:a]asplit=2[v1][v2];[2:a]volume=0.22[m];"
+             f"[m][v2]sidechaincompress=threshold=0.04:ratio=10:attack=15:release=450[duck];"
+             f"[v1][duck]amix=inputs=2:duration=first:normalize=0,{norm},alimiter=limit=0.95[a]")
         run(["ffmpeg", "-y", "-i", video_in, "-i", voice_in, "-stream_loop", "-1", "-i", str(music_path),
              "-filter_complex", g, "-map", "0:v", "-map", "[a]", "-c:v", "copy",
              "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out_mp4])
@@ -85,13 +86,13 @@ def mix_audio(video_in, voice_in, total, out_mp4, music_path=None, ambient=False
                "lowpass=f=520,tremolo=f=0.22:d=0.25,afade=t=in:d=1.0,volume=0.10[m];"
                "[1:a]asplit=2[v1][v2];"
                "[m][v2]sidechaincompress=threshold=0.04:ratio=8:attack=20:release=450[duck];"
-               "[v1][duck]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]")
+               f"[v1][duck]amix=inputs=2:duration=first:normalize=0,{norm},alimiter=limit=0.95[a]")
         run(["ffmpeg", "-y", "-i", video_in, "-i", voice_in, "-filter_complex", pad,
              "-map", "0:v", "-map", "[a]", "-c:v", "copy",
              "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out_mp4])
     else:
         run(["ffmpeg", "-y", "-i", video_in, "-i", voice_in,
-             "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+             "-af", norm, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
              "-shortest", "-movflags", "+faststart", out_mp4])
 
 
@@ -110,7 +111,10 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         if a.shots:
             base = Path(a.shots).parent
-            shots = [(str(base / s["file"]), float(s["duration"])) for s in json.loads(Path(a.shots).read_text(encoding="utf-8"))]
+            raw_shots = json.loads(Path(a.shots).read_text(encoding="utf-8"))
+            sum_d = sum(float(s["duration"]) for s in raw_shots) or 1.0
+            scale = (total / sum_d) if abs(sum_d - total) > 0.3 else 1.0
+            shots = [(str(base / s["file"]), float(s["duration"]) * scale) for s in raw_shots]
         else:
             files = sorted(p for p in Path(a.assets).iterdir() if p.suffix.lower() in IMG | VID) if a.assets and Path(a.assets).exists() else []
             if not files:

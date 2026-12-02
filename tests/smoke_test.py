@@ -45,9 +45,13 @@ def main():
         run([sys.executable, SCRIPTS / "autopilot.py", "--help"], tmp)
         run([sys.executable, SKILLS / "youtube-autopilot/scripts/autopilot.py", "--help"], tmp)
         run([sys.executable, SKILLS / "yt-voiceover/scripts/tts.py", "--help"], tmp)
+        run([sys.executable, SKILLS / "yt-qa/scripts/qa.py", "--help"], tmp)
+        run([sys.executable, SKILLS / "yt-stock-media/scripts/stock.py", "--help"], tmp)
+        run([sys.executable, SKILLS / "yt-brand/scripts/brand.py", "--help"], tmp)
         run([sys.executable, SKILLS / "yt-captions/scripts/captions.py", "--words-json", "words.json", "--out-dir", "cap", "--style", "pop"], tmp)
         srt_lines = [l.strip() for l in (tmp / "cap/captions.srt").read_text(encoding="utf-8").splitlines() if l.strip() and "-->" not in l and not l.isdigit()]
         assert all(len(l.split()) >= 2 for l in srt_lines), f"Orphan SRT line: {srt_lines}"
+        run([sys.executable, SKILLS / "yt-edit/scripts/silence_cut.py", "in.mp4", "cut_filler.mp4", "--words", "words.json"], tmp)
         run([sys.executable, SKILLS / "yt-captions/scripts/burn.py", "vert.mp4", "cap/captions.ass", "final.mp4"], tmp)
         run([sys.executable, SKILLS / "yt-thumbnail/scripts/thumbnail.py", "--title", "SMOKE TEST", "--out-dir", "thumbs"], tmp)
         run([sys.executable, SKILLS / "yt-shorts-clipper/scripts/candidates.py", "words.json", "--out", "cand.json", "--min", "1", "--max", "10"], tmp)
@@ -59,9 +63,11 @@ def main():
             "-f", "lavfi", "-i", "sine=frequency=440:duration=3", "-c:a", "libmp3lame", "a.mp3"
         ], tmp)
         run([sys.executable, SKILLS / "yt-edit/scripts/assemble.py", "a.mp3", "auto.mp4", "--script", "script.txt", "--format", "shorts"], tmp)
+        run([sys.executable, SKILLS / "yt-qa/scripts/qa.py", "final.mp4", "--format", "shorts"], tmp)
 
         assert (tmp / "final.mp4").stat().st_size > 0
         assert (tmp / "auto.mp4").stat().st_size > 0
+        assert (tmp / "cut_filler.mp4").stat().st_size > 0
         assert (tmp / "thumbs/thumb_1_bold.jpg").stat().st_size > 0
 
     print("ALL SMOKE TESTS PASSED")

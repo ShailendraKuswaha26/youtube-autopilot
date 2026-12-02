@@ -1,11 +1,13 @@
-
 #!/usr/bin/env python3
-"""Remove silences / dead air from a video or audio file.
+"""Remove silences / dead air (and optional filler words) from a video or audio file.
 
-  python silence_cut.py in.mp4 out.mp4 [--noise -35] [--min-silence 0.45] [--pad 0.08]
+  python silence_cut.py in.mp4 out.mp4 [--noise -35] [--min-silence 0.45] [--pad 0.08] [--words words.json]
 """
-import argparse, re, subprocess, tempfile, os
+import argparse, json, os, re, subprocess, tempfile
+from pathlib import Path
 from _ff import run, duration, has_video
+
+FILLERS = {"um", "uh", "umm", "uhh", "erm", "hmm", "ah"}
 
 
 def detect(path, noise, min_sil):
@@ -16,12 +18,26 @@ def detect(path, noise, min_sil):
     return list(zip(starts, ends + [None] * (len(starts) - len(ends))))
 
 
-def keep_segments(silences, total, pad):
+def merge_cuts(cuts, total):
+    """Sort and merge overlapping cut intervals [(start, end)]."""
+    norm = sorted((max(0.0, s), total if e is None else min(total, e)) for s, e in cuts)
+    merged = []
+    for s, e in norm:
+        if e - s <= 0.05:
+            continue
+        if merged and s <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], e))
+        else:
+            merged.append((s, e))
+    return merged
+
+
+def keep_segments(cuts, total, pad):
     keep, cursor = [], 0.0
-    for s, e in silences:
+    for s, e in merge_cuts(cuts, total):
         if s - cursor > 0.1:
             keep.append((max(0, cursor - pad if keep else cursor), min(total, s + pad)))
-        cursor = e if e is not None else total
+        cursor = e
     if total - cursor > 0.1:
         keep.append((max(0, cursor - pad), total))
     return keep
@@ -33,10 +49,16 @@ def main():
     ap.add_argument("--noise", type=float, default=-35, help="dB threshold; raise toward -30 for noisy rooms")
     ap.add_argument("--min-silence", type=float, default=0.45)
     ap.add_argument("--pad", type=float, default=0.08, help="seconds of breathing room kept around speech")
+    ap.add_argument("--words", help="optional words.json from yt-captions to also remove hesitation fillers (um/uh)")
     a = ap.parse_args()
 
     total = duration(a.inp)
-    segs = keep_segments(detect(a.inp, a.noise, a.min_silence), total, a.pad)
+    cuts = detect(a.inp, a.noise, a.min_silence)
+    if a.words and Path(a.words).exists():
+        for w in json.loads(Path(a.words).read_text(encoding="utf-8")):
+            if w["word"].lower().strip(".,?!;:") in FILLERS:
+                cuts.append((w["start"], w["end"]))
+    segs = keep_segments(cuts, total, a.pad)
     if not segs:
         raise SystemExit("No speech found; try a lower --noise (e.g. -45).")
     vid = has_video(a.inp)

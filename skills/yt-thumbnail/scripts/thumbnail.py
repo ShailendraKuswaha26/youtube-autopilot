@@ -19,8 +19,13 @@ FONT_CANDIDATES = [
 
 
 def find_font(user_font):
-    here = Path(__file__).resolve().parents[3] / "assets" / "fonts"
-    bundled = sorted(glob.glob(str(here / "*.[to]tf")))
+    base = Path(__file__).resolve().parents[2]
+    dirs = [
+        Path(__file__).resolve().parents[3] / "assets" / "fonts",
+        base / "youtube-autopilot" / "assets" / "fonts",
+        base / "youtube-autopilot:youtube-autopilot" / "assets" / "fonts",
+    ]
+    bundled = [f for d in dirs if d.exists() for f in sorted(glob.glob(str(d / "*.[to]tf")))]
     for p in ([user_font] if user_font else []) + bundled + FONT_CANDIDATES:
         if p and os.path.exists(p):
             return p

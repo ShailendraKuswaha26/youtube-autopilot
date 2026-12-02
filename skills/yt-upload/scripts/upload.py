@@ -7,7 +7,7 @@ One-time setup: see SKILL.md (Google Cloud project -> enable YouTube Data API v3
   python upload.py video.mp4 --title "..." --description-file desc.txt --tags "a,b,c" \
       --thumbnail thumb.jpg --privacy private [--publish-at 2026-12-05T14:00:00Z] [--captions captions.srt --lang en]
 """
-import argparse, sys
+import argparse, sys, time
 from pathlib import Path
 
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube.force-ssl"]
@@ -39,6 +39,8 @@ def main():
     ap.add_argument("--privacy", choices=["private", "unlisted", "public"], default="private")
     ap.add_argument("--publish-at", help="RFC3339 UTC; forces private until then")
     ap.add_argument("--thumbnail"); ap.add_argument("--captions"); ap.add_argument("--lang", default="en")
+    ap.add_argument("--playlist", help="optional playlist ID to add the video to")
+    ap.add_argument("--ai-content", action="store_true", help="disclose synthetic/altered media per YouTube policy")
     ap.add_argument("--made-for-kids", action="store_true")
     ap.add_argument("--secret", default="client_secret.json"); ap.add_argument("--token", default="token.json")
     a = ap.parse_args()
@@ -46,16 +48,26 @@ def main():
     yt = service(a.secret, a.token)
     desc = Path(a.description_file).read_text(encoding="utf-8") if a.description_file else a.description
     status = {"privacyStatus": "private" if a.publish_at else a.privacy, "selfDeclaredMadeForKids": a.made_for_kids}
+    if a.ai_content:
+        status["containsSyntheticMedia"] = True
     if a.publish_at:
         status["publishAt"] = a.publish_at
     body = {"snippet": {"title": a.title[:100], "description": desc[:5000], "categoryId": a.category,
                         "tags": [t.strip() for t in a.tags.split(",") if t.strip()], "defaultLanguage": a.lang},
             "status": status}
     req = yt.videos().insert(part="snippet,status", body=body, media_body=MediaFileUpload(a.video, chunksize=-1, resumable=True))
-    resp = None
+    resp, retries = None, 0
     while resp is None:
-        prog, resp = req.next_chunk()
-        if prog: print(f"Uploading {int(prog.progress() * 100)}%")
+        try:
+            prog, resp = req.next_chunk()
+            retries = 0
+            if prog: print(f"Uploading {int(prog.progress() * 100)}%")
+        except Exception as exc:
+            retries += 1
+            if retries > 3:
+                raise
+            print(f"Upload chunk retry {retries}/3 ({exc})...", file=sys.stderr)
+            time.sleep(2 ** retries)
     vid = resp["id"]
     print(f"Uploaded: https://youtu.be/{vid}  (privacy: {status['privacyStatus']})")
     if a.thumbnail:
@@ -63,6 +75,9 @@ def main():
     if a.captions:
         yt.captions().insert(part="snippet", body={"snippet": {"videoId": vid, "language": a.lang, "name": a.lang}},
                              media_body=MediaFileUpload(a.captions)).execute(); print("Captions uploaded")
+    if a.playlist:
+        yt.playlistItems().insert(part="snippet", body={"snippet": {"playlistId": a.playlist,
+            "resourceId": {"kind": "youtube#video", "videoId": vid}}}).execute(); print("Added to playlist", a.playlist)
 
 
 if __name__ == "__main__":

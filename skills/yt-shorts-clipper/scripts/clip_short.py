@@ -7,7 +7,12 @@
 import argparse, json, subprocess, sys, tempfile, os
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "yt-captions" / "scripts"))
+_CAP_BASE = Path(__file__).resolve().parents[2]
+for _cand in ("yt-captions", "youtube-autopilot:yt-captions"):
+    _cp = _CAP_BASE / _cand / "scripts"
+    if _cp.exists():
+        sys.path.insert(0, str(_cp))
+        break
 from captions import build_ass  # noqa: E402
 
 
