@@ -10,6 +10,8 @@ Free by default · Runs on your computer · Shorts + long videos · Hindi, Engli
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)
 
+[🌐 हिंदी में पढ़ें (Hindi README)](README.hi.md)
+
 ![demo](docs/demo.gif)
 
 </div>
