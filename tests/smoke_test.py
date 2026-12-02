@@ -42,7 +42,12 @@ def main():
                  for i, w in enumerate("this is a quick smoke test of the captions".split())]
         (tmp / "words.json").write_text(json.dumps(words), encoding="utf-8")
 
+        run([sys.executable, SCRIPTS / "autopilot.py", "--help"], tmp)
+        run([sys.executable, SKILLS / "youtube-autopilot/scripts/autopilot.py", "--help"], tmp)
+        run([sys.executable, SKILLS / "yt-voiceover/scripts/tts.py", "--help"], tmp)
         run([sys.executable, SKILLS / "yt-captions/scripts/captions.py", "--words-json", "words.json", "--out-dir", "cap", "--style", "pop"], tmp)
+        srt_lines = [l.strip() for l in (tmp / "cap/captions.srt").read_text(encoding="utf-8").splitlines() if l.strip() and "-->" not in l and not l.isdigit()]
+        assert all(len(l.split()) >= 2 for l in srt_lines), f"Orphan SRT line: {srt_lines}"
         run([sys.executable, SKILLS / "yt-captions/scripts/burn.py", "vert.mp4", "cap/captions.ass", "final.mp4"], tmp)
         run([sys.executable, SKILLS / "yt-thumbnail/scripts/thumbnail.py", "--title", "SMOKE TEST", "--out-dir", "thumbs"], tmp)
         run([sys.executable, SKILLS / "yt-shorts-clipper/scripts/candidates.py", "words.json", "--out", "cand.json", "--min", "1", "--max", "10"], tmp)

@@ -2,6 +2,7 @@ pillow>=10.1
 faster-whisper>=1.0
 edge-tts>=6.1
 # optional
+# kokoro-onnx      # offline neural TTS (models via GitHub Releases)
 # rembg            # thumbnail background removal
 # google-api-python-client
 # google-auth-oauthlib   # YouTube upload

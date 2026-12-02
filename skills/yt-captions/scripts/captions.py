@@ -53,7 +53,7 @@ def _ass_time(t):
 
 
 def group_words(words, per_line=4, max_gap=0.8):
-    """Group words into caption lines; break on punctuation, long pauses, or size."""
+    """Group words into caption lines; break on punctuation, long pauses, or size without 1-word orphans."""
     lines, cur = [], []
     for w in words:
         if cur and (w["start"] - cur[-1]["end"] > max_gap or len(cur) >= per_line):
@@ -63,6 +63,10 @@ def group_words(words, per_line=4, max_gap=0.8):
             lines.append(cur); cur = []
     if cur:
         lines.append(cur)
+    # Rebalance 1-word orphan lines when preceded by a mid-sentence wrapped line
+    for i in range(1, len(lines)):
+        if len(lines[i]) == 1 and len(lines[i - 1]) >= 4 and lines[i - 1][-1]["word"][-1] not in ".?!,;:।":
+            lines[i].insert(0, lines[i - 1].pop())
     return lines
 
 
@@ -77,8 +81,8 @@ def write_srt(words, path, per_line=7):
 def build_ass(words, fmt="shorts", style="pop", font="Arial", per_line=None,
               primary="FFFFFF", highlight="FFE600"):
     W, H = (1080, 1920) if fmt == "shorts" else (1920, 1080)
-    size = 96 if fmt == "shorts" else 64
-    margin_v = 520 if fmt == "shorts" else 80
+    size = 114 if fmt == "shorts" else 64
+    margin_v = 500 if fmt == "shorts" else 80
     bgr = lambda rgb: f"&H00{rgb[4:6]}{rgb[2:4]}{rgb[0:2]}"
     head = f"""[Script Info]
 ScriptType: v4.00+
@@ -89,7 +93,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,{font},{size},{bgr(highlight if style=='karaoke' else primary)},{bgr(primary)},&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,{7 if fmt=='shorts' else 4},2,2,60,60,{margin_v},1
+Style: Default,{font},{size},{bgr(highlight if style=='karaoke' else primary)},{bgr(primary)},&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,{8 if fmt=='shorts' else 4},{3 if fmt=='shorts' else 2},2,60,60,{margin_v},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
