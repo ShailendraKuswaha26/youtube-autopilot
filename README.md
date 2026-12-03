@@ -11,6 +11,7 @@ Free by default · Runs on your computer · Shorts + long videos · Hindi, Engli
 ![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)
 
 [🌐 हिंदी में पढ़ें (Hindi README)](README.hi.md)
+[🌐 मराठीत वाचा (Marathi README)](README.mr.md)
 
 ![demo](docs/demo.gif)
 
